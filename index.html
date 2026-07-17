@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>好玩诛仙 - 专业做诛仙，做好玩的诛仙</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --lh: 32px;
+            --content-width: 700px;
+            --line-color: #e0e0e0;
+            --text-color: #333333;
+            --bg-color: #fdfdfd;
+            --panel-bg: rgba(255, 255, 255, 0.85);
+            --accent-color: #d9534f;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background-color: var(--bg-color);
+            font-family: 'Caveat', cursive, 'Courier New', monospace;
+            color: var(--text-color);
+            line-height: var(--lh);
+            font-size: 20px;
+            background-image: linear-gradient(transparent calc(var(--lh) - 1px), var(--line-color) calc(var(--lh) - 1px));
+            background-size: 100% var(--lh);
+            background-attachment: local;
+        }
+        /* --- 核心：悬浮窗口容器 --- */
+        .side-panel {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            padding: 15px 10px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--line-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            pointer-events: none;
+        }
+        .side-panel.left { left: 20px; }
+        .side-panel.right { right: 20px; }
+        .panel-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 18px;
+            color: #666;
+            pointer-events: auto;
+        }
+        .panel-btn:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(217, 83, 79, 0.3);
+        }
+        /* --- 原有样式保持不变 --- */
+        .container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding-top: 24px;
+            padding-bottom: var(--lh);
+            position: relative;
+            z-index: 10;
+            /* 初始隐藏，等待内容加载 */
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        /* 内容加载完成后显示 */
+        .container.loaded {
+            opacity: 1;
+        }
+        h1, h2, h3, p, ul, li { margin: 0; padding: 0; }
+        p, ul { margin-bottom: var(--lh); }
+        h3 { margin-top: calc(var(--lh)); margin-bottom: var(--lh); font-weight: bold; font-size: 24px; }
+        h2 { margin-top: calc(var(--lh)); margin-bottom: var(--lh); font-weight: bold; font-size: 36px; }
+        h1 { margin-bottom: var(--lh); font-size: 48px; font-weight: bold; border-bottom: 2px solid #333; display: inline-block; }
+        ul { list-style-type: none; padding-left: 2em; }
+        li::before { content: "> "; font-weight: bold; color: #888; }
+        .highlight {
+            background-color: var(--hl-color, rgba(255, 235, 59, 0.4));
+            padding: 0 4px;
+            border-radius: 2px;
+        }
+        .note-link {
+            color: var(--accent-color);
+            text-decoration: none;
+            background-color: rgba(255, 235, 59, 0.4);
+            padding: 0 4px;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        .note-link:hover {
+            background-color: rgba(255, 235, 59, 0.8);
+            color: #b52b27;
+        }
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 20px;
+            background-color: #333;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+            margin-left: 5px;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        #trail-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .sidebar-deco {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            writing-mode: vertical-rl;
+            color: #ccc;
+            font-size: 14px;
+            letter-spacing: 5px;
+            user-select: none;
+            font-family: 'Courier New', Courier, monospace;
+            z-index: 1;
+        }
+
+        /* --- 新增：加载动画样式 --- */
+        #loader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--bg-color);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #loader p {
+            margin-top: 15px;
+            font-size: 16px;
+            color: #666;
+        }
+        /* 文本预览容器，防止txt纯文本破坏页面 */
+        .text-content {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <!-- 新增：加载动画遮罩 -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <p>正在加载内容...</p>
+    </div>
+
+    <!-- 左侧悬浮窗 -->
+    <div class="side-panel left">
+        <div class="panel-btn" title="首页">🏠</div>
+        <div class="panel-btn" title="目录">📑</div>
+        <div class="panel-btn" title="设置">⚙️</div>
+    </div>
+    <!-- 右侧悬浮窗 -->
+    <div class="side-panel right">
+        <div class="panel-btn" title="分享">🔗</div>
+        <div class="panel-btn" title="收藏">⭐</div>
+        <div class="panel-btn" title="更多">💬</div>
+    </div>
+    <!-- 拖尾画布 -->
+    <canvas id="trail-canvas"></canvas>
+    
+    <!-- 主内容容器 -->
+    <div class="container" id="content-container">
+        <!-- 
+             注意：这里的原始内容将作为“本地回退内容”。
+             如果远程获取失败，就会显示这些内容。
+        -->
+        <h1>好玩诛仙-www.hhwzx.com</h1>
+        <h2>> 主打版本 <</h2>
+        <p>
+            ☆<a href="https://www.nvidia.com" target="_blank" class="note-link">五职业怀旧</a>☆
+            <a href="https://www.nvidia.com" target="_blank" class="note-link">五职业飞升</a>☆
+            <a href="lunhui.html" target="_blank" class="note-link">五职业轮回</a>☆
+        </p>
+        <h2>> 相关介绍 <</h2>
+        <p>
+            本版本为纯公益设置，无任何消费项目，无任何充值渠道，无任何盈利目的；仅为怀念逝去的青春，所有的投入均为个人热爱，所有努力均是为爱发电；游戏内一切物资均可自由获取，坚持参加游戏内设置的日常活动，可获得真实元宝奖励<br><br>
+            ● 好玩诛仙再次承诺，本服无GM ●<br>
+            不处理游戏内的纠纷和矛盾，仅做服务器日常运维及异常情况处置<br>
+            <span class="highlight" style="--hl-color: rgba(255, 107, 107, 0.4);">如若发现我们私下出售元宝，请直接联系完美世界相关部门</span><br>
+            好玩诛仙，再次感谢大家的支持<br>
+            希望我们共同维护和谐的游戏氛围和健康的游戏环境<br>
+        </p>
+        <h2>> 辅助下载 <</h2>
+        <p>
+            ☆<a href="https://www.nvidia.com" target="_blank" class="note-link">南雨辅助</a>☆
+            <a href="https://www.nvidia.com" target="_blank" class="note-link">九思辅助</a>☆
+        </p>
+        <h2>> 特别声明 <</h2>
+        <p>
+            本服仅限使用提供的辅助工具，使用其他辅助，一经查实永久封号<br>
+            本服无消费项目及充值渠道，请勿轻信他人承诺的有偿服务<br>
+            本服所有的资源均来自网络公开的内容，完美世界官方拥有所有权<br>
+            珍惜来之不易的游戏环境，捣乱者严肃处理<br>
+            除游戏异常和bug外，管理员不参与群聊和游戏<br>
+        </p>
+    </div>
+    <div class="sidebar-deco">GAME NOTES - V2.0</div>
+
+    <script>
+        // --- 1. 修复后的内容加载逻辑 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const loader = document.getElementById('loader');
+            const container = document.getElementById('content-container');
+            const localContent = container.innerHTML; // 保存本地原始内容作为备份
+
+            // 远程txt地址
+            const TARGET_URL = 'http://101.43.67.194/note.txt'; 
+            const TIMEOUT = 3000;
+
+            // 修复超时逻辑：统一AbortController
+            const fetchWithTimeout = async (url, timeout) => {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeout);
+                try {
+                    const res = await fetch(url, {
+                        signal: controller.signal,
+                        mode: 'cors',
+                        credentials: 'omit'
+                    });
+                    clearTimeout(timer);
+                    return res;
+                } catch (err) {
+                    clearTimeout(timer);
+                    throw err;
+                }
+            };
+
+            // 文本转义函数，防止txt内<>&破坏页面
+            function escapeHtml(str) {
+                return str.replace(/&/g, '&amp;')
+                          .replace(/</g, '&lt;')
+                          .replace(/>/g, '&gt;')
+                          .replace(/"/g, '&quot;')
+                          .replace(/'/g, '&#039;');
+            }
+
+            // 发起请求
+            fetchWithTimeout(TARGET_URL, TIMEOUT)
+                .then(response => {
+                    if (!response.ok) throw new Error(`状态码：${response.status}`);
+                    return response.text();
+                })
+                .then(rawText => {
+                    console.log('远程内容加载成功');
+                    // 纯文本包裹pre标签，保留换行不破坏页面样式
+                    container.innerHTML = `<div class="text-content">${escapeHtml(rawText)}</div>`;
+                })
+                .catch(error => {
+                    console.warn('远程加载失败，原因：', error.message);
+                    // 错误类型打印，方便排查跨域/超时/404
+                    if (error.name === 'AbortError') {
+                        console.log('请求超时');
+                    } else if (error.message.includes('CORS')) {
+                        console.log('跨域拦截，服务器未配置CORS');
+                    }
+                    // 回退本地内容
+                    container.innerHTML = localContent;
+                })
+                .finally(() => {
+                    // 关闭加载动画
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        container.classList.add('loaded');
+                    }, 500);
+                });
+        });
+
+        // --- 2. 原有：拖尾特效逻辑 (无修改) ---
+        const canvas = document.getElementById('trail-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 3 + 2;
+                this.life = 1.0;
+                this.decay = Math.random() * 0.02 + 0.01;
+                this.color = `rgba(30, 30, 30,`;
+            }
+            update() {
+                this.life -= this.decay;
+                this.size *= 0.95;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color + this.life + ')';
+                ctx.fill();
+            }
+        }
+        let lastX = 0;
+        let lastY = 0;
+        document.addEventListener('mousemove', (e) => {
+            const currentX = e.clientX;
+            const currentY = e.clientY;
+            const dist = Math.hypot(currentX - lastX, currentY - lastY);
+            if (dist > 5) {
+                const steps = dist / 5;
+                for (let i = 0; i < steps; i++) {
+                    const interpX = lastX + (currentX - lastX) * (i / steps);
+                    const interpY = lastY + (currentY - lastY) * (i / steps);
+                    particles.push(new Particle(interpX, interpY));
+                }
+            } else {
+                particles.push(new Particle(currentX, currentY));
+            }
+            lastX = currentX;
+            lastY = currentY;
+        });
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].life <= 0 || particles[i].size <= 0.1) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+        document.addEventListener('mousedown', (e) => {
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+    </script>
+</body>
+</html>
