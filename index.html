@@ -181,6 +181,33 @@
             white-space: pre-wrap;
             word-break: break-all;
         }
+		/* --- 新增：QQ群按钮样式 --- */
+.qq-group-btn {
+    display: inline-block;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background-color: #12B7F5; /* QQ标志性的蓝色 */
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(18, 183, 245, 0.3);
+    transition: all 0.3s ease;
+    z-index: 10; /* 确保按钮在最上层 */
+}
+
+.qq-group-btn:hover {
+    background-color: #0fa3d9;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(18, 183, 245, 0.4);
+}
+
+.qq-group-btn:active {
+    transform: translateY(0);
+}
     </style>
 </head>
 <body>
@@ -189,7 +216,13 @@
         <div class="spinner"></div>
         <p>正在加载内容...</p>
     </div>
-
+<!-- 新增：QQ群链接按钮 -->
+<a href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=jVIegxn-IpM_sgNLJQVkbhpUocTuFnf_&authKey=knKbBzta%2FC%2FeUZVFNb6BvnQPWdcGFxyzAYHKPC8TK3PJZ67G0sMOQv5zSMcJ1Fld&noverify=0&group_code=1060746593" 
+   class="qq-group-btn" 
+   target="_blank" 
+   rel="noopener noreferrer">
+    点击加入QQ群
+</a>
     <!-- 左侧悬浮窗 -->
     <div class="side-panel left">
         <div class="panel-btn" title="首页">🏠</div>
@@ -214,8 +247,8 @@
         <h1>好玩诛仙-www.hhwzx.com</h1>
         <h2>> 主打版本 <</h2>
         <p>
-            ☆<a href="https://www.nvidia.com" target="_blank" class="note-link">五职业怀旧</a>☆
-            <a href="https://www.nvidia.com" target="_blank" class="note-link">五职业飞升</a>☆
+            ☆<a href="" target="_blank" class="note-link">五职业怀旧</a>☆
+            <a href="" target="_blank" class="note-link">五职业飞升</a>☆
             <a href="lunhui.html" target="_blank" class="note-link">五职业轮回</a>☆
         </p>
         <h2>> 相关介绍 <</h2>
@@ -229,8 +262,8 @@
         </p>
         <h2>> 辅助下载 <</h2>
         <p>
-            ☆<a href="https://www.nvidia.com" target="_blank" class="note-link">南雨辅助</a>☆
-            <a href="https://www.nvidia.com" target="_blank" class="note-link">九思辅助</a>☆
+            ☆<a href="" target="_blank" class="note-link">南雨辅助</a>☆
+            <a href="" target="_blank" class="note-link">九思辅助</a>☆
         </p>
         <h2>> 特别声明 <</h2>
         <p>
