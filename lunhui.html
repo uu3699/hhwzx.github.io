@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>好玩诛仙 - 轮回版本介绍</title>
+    <title>寻梦诛仙 - 五飞五版本介绍</title>
     <style>
         /* --- 基础样式重置与变量 --- */
         :root {
@@ -54,6 +54,34 @@
         .content {
             position: relative;
             z-index: 1;
+        }
+
+        /* --- 新增：顶部返回按钮样式 --- */
+        .back-to-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px; /* 图标和文字之间的间距 */
+            background-color: var(--primary-color);
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 30px; /* 与下方标题保持距离 */
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .back-to-home:hover {
+            background-color: #7a0000;
+            transform: translateX(-3px); /* 鼠标悬停时向左微移，提示返回 */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .back-icon {
+            font-size: 18px;
+            line-height: 1;
         }
 
         h1 {
@@ -175,7 +203,7 @@
             border-top: 1px solid var(--line-color);
         }
 
-        /* --- 弹窗样式 (已改为自适应高度) --- */
+        /* --- 弹窗样式 --- */
         .modal {
             display: none;
             position: fixed;
@@ -190,7 +218,7 @@
 
         .modal-content {
             background-color: var(--paper-color);
-            margin: 5% auto; /* 稍微调高一点，留出上下空间 */
+            margin: 5% auto;
             padding: 30px;
             border: 1px solid #888;
             width: 80%;
@@ -223,13 +251,12 @@
             text-decoration: none;
         }
 
-        /* 自适应文本展示区：没有边框，高度随内容自动撑开 */
         .modal-text {
             font-family: "Microsoft YaHei", sans-serif;
             font-size: 15px;
             line-height: 1.8;
             color: #333;
-            white-space: pre-wrap; /* 保留文本中的换行和空格 */
+            white-space: pre-wrap;
             word-wrap: break-word;
         }
 
@@ -247,6 +274,13 @@
 
     <div class="paper-container">
         <div class="content">
+            
+            <!-- 新增：返回主页按钮 -->
+            <!-- 注意：请将 href="index.html" 修改为您主页的实际文件名或路径 -->
+            <a href="index.html" class="back-to-home">
+                <span class="back-icon">←</span> 返回主页
+            </a>
+
             <h1>五飞五版本介绍</h1>
             <p class="subtitle">寻梦诛仙：因为专业，所以懂得</p>
 
@@ -373,7 +407,7 @@
         </div>
     </div>
 
-    <!-- 弹窗结构 (已优化为自适应高度) -->
+    <!-- 弹窗结构 -->
     <div id="guideModal" class="modal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal()">&times;</span>
